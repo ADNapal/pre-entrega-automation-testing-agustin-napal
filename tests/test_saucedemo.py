@@ -4,6 +4,8 @@ from selenium import webdriver
 from selenium.webdriver.firefox.service import Service
 from webdriver_manager.firefox import GeckoDriverManager
 from selenium.webdriver.common.by import By
+from selenium.webdriver.support.ui import WebDriverWait
+from selenium.webdriver.support import expected_conditions as EC #renombrado a 'EC' para reducir escritura
 
 
 #informacion para compartir los driver en cada test, comunica el codigo con el navegador
@@ -11,6 +13,8 @@ from selenium.webdriver.common.by import By
 def driver():
     service = Service(GeckoDriverManager().install())
     driver = webdriver.Firefox(service=service)
+
+    #driver.implicitly_wait(5) #tiempo de espera maximo de un elemnto
 
     yield driver
 
@@ -63,6 +67,24 @@ def test_05_agregar_producto_carrito(driver):
     boton_agregar= first_item.find_element(By.TAG_NAME, 'button')
     boton_agregar.click()
 
+    WebDriverWait(driver, 5).until(
+        EC.text_to_be_present_in_element((By.CSS_SELECTOR, '.inventory_item button'), 'Remove')
+        ) #espera hasta x cantidad de tiempo para encontrar un elemento
+
+    boton_agregar= first_item.find_element(By.TAG_NAME, 'button')
+
     assert boton_agregar.text.capitalize() == 'Remove' , 'ERROR: el boton no cambio a "Remove"'
 
- 
+def test_06_verificar_contador_carrito(driver):
+
+    contador_carrito= driver.find_element(By.CLASS_NAME, 'shopping_cart_badge').text
+
+    #WebDriverWait(driver, 5)
+
+    assert contador_carrito == "1", f'Error: se esperaba 1, se obtuvo {contador_carrito}'
+
+def test_07_navegar_carrito(driver):
+    driver.find_element(By.CLASS_NAME, 'shopping_cart_link').click()
+
+    assert "/cart.html" in driver.current_url, 'Error: no se dirigio a la pag /cart.html'
+
