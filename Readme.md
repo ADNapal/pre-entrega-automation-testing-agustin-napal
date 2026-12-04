@@ -8,3 +8,5 @@ Para instalar la herramienta "webdriver-manager" se abre la terminal y se ingres
 
 
 Para ejecutar las pruebas ingrese en la terminal el comando "pytest -v". Genera un reporte en html al terminar la ejecucion de los test.
+
+Rama para proyecto final.
