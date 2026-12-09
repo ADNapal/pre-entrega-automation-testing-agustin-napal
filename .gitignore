@@ -3,3 +3,6 @@
 /tests/__pycache__
 /pages/__pycache__
 /data/__pycache__
+/utils/__pycache__
+/logs/
+/reports/

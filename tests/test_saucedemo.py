@@ -10,6 +10,7 @@ from selenium.webdriver.support import expected_conditions as EC #renombrado a '
 from pages.LoginPage import LoginPage
 from data.datos import data_login
 
+from utils.helpers import logger
 
 RUTA_JSON = (
     Path(__file__).resolve().parents[1]
@@ -31,9 +32,10 @@ def leer_datos_json():
 
 
 #Ingresa al login, carga los datos de usuario, hace click y verifica la pagina objetivo
+@pytest.mark.sauce
 @pytest.mark.parametrize("usuario,password",leer_datos_json()) #data_login = leer_datos_json()
 def test_01_login(driver,usuario,password):
-
+    logger.info("Iniciando login usuario %s.",usuario)
     #crea objeto
     login = LoginPage(driver)
     driver.get("https://www.saucedemo.com/")
@@ -41,6 +43,7 @@ def test_01_login(driver,usuario,password):
     login.hacer_Login(usuario,password) #se pasan usuario y pass para el login
     WebDriverWait(driver, 5).until(EC.url_contains("/inventory.html")) #espera x seg por si tarda en cargar la pagina
 
+    logger.info("Verificando redireccion.")
     assert "/inventory.html" in driver.current_url , "ERROR: No se redirigir a la pagina objetivo."
 
 #verificar los titulos

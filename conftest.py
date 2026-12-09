@@ -23,3 +23,57 @@ def driver():
     yield driver
 
     driver.quit()
+
+def pytest_html_report_title(report):
+    report.title = "Reporte de Automatizacion"
+
+
+### Captura de pantalla de los errores en el test
+import re
+import base64
+from pathlib import Path
+from datetime import datetime
+
+
+@pytest.hookimpl(hookwrapper=True)
+def pytest_runtest_makereport(item, call):
+
+    resultado = yield
+    reporte = resultado.get_result()
+
+    if reporte.when == "call" and reporte.failed:
+
+        driver = item.funcargs.get("driver")
+
+        if driver:
+            carpeta = Path("reports/screenshots")
+            carpeta.mkdir(parents=True, exist_ok=True)
+            
+            # archivo = Path(item.path).name
+            # fecha_hora = datetime.now().strftime("%Y/%m/%d_%H-%M-%S")
+
+            nombre = re.sub(
+                r"[^a-zA-Z0-9_-]",
+                "_",
+                item.nodeid
+            )
+
+            ruta_captura = carpeta / f"{nombre}.png"
+
+            captura = driver.save_screenshot(str(ruta_captura))
+
+            if captura:
+                imagen_base64 = base64.b64encode(
+                    ruta_captura.read_bytes()
+                ).decode("utf-8")
+
+                extras = getattr(reporte, "extras", [])
+
+                extras.append(
+                    pytest_html.extras.png(
+                        imagen_base64,
+                        name="captura de error"
+                    )
+                )
+
+                reporte.extras = extras  

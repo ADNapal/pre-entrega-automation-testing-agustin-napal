@@ -4,7 +4,23 @@
         "password":"secret_sauce"
     },
     {
-        "usuario": "standard_user",
+        "usuario": "locked_out_user",
+        "password":"secret_sauce"
+    },
+    {
+        "usuario": "problem_user",
+        "password":"secret_sauce"
+    },
+    {
+        "usuario": "performance_glitch_user",
+        "password":"secret_sauce"
+    },
+    {
+        "usuario": "error_user",
+        "password":"secret_sauce"
+    },
+    {
+        "usuario": "visual_user",
         "password":"secret_sauce"
     }
 ]
