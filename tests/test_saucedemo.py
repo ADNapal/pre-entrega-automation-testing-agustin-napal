@@ -1,17 +1,37 @@
 # Test de la pagina web para demos -saucedemo-
 import pytest
+from pathlib import Path
+import json
+
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC #renombrado a 'EC' para reducir escritura
-
 
 from pages.LoginPage import LoginPage
 from data.datos import data_login
 
 
+RUTA_JSON = (
+    Path(__file__).resolve().parents[1]
+    / "data"
+    / "usuarios.json"
+)
+
+def leer_datos_json():
+    lista_usuarios = []
+    with open(RUTA_JSON, mode='r', encoding='utf-8', newline='') as archivo:
+        leer = json.load(archivo)
+
+        for fila in leer :
+            usuario = fila['usuario']
+            password = fila['password']
+
+            lista_usuarios.append((usuario,password))
+    return lista_usuarios
+
 
 #Ingresa al login, carga los datos de usuario, hace click y verifica la pagina objetivo
-@pytest.mark.parametrize("usuario,password",data_login)
+@pytest.mark.parametrize("usuario,password",leer_datos_json()) #data_login = leer_datos_json()
 def test_01_login(driver,usuario,password):
 
     #crea objeto
